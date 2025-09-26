@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shop — ShopCo</title>
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href="index.html">ShopCo</a>
+        <nav class="nav">
+          <a href="index.html">Home</a>
+          <a class="active" href="products.html">Shop</a>
+          <a href="cart.html" class="cart-link">Cart <span id="cart-count" class="badge">0</span></a>
+          <a href="checkout.html">Checkout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <div class="toolbar">
+          <input id="search" class="input" type="search" placeholder="Search products…" />
+          <select id="sort" class="select">
+            <option value="relevance">Sort: Relevance</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+        <div id="products-grid" class="product-grid"></div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>© <span id="year"></span> ShopCo. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+      renderCartBadge();
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      const grid = document.getElementById('products-grid');
+      const searchEl = document.getElementById('search');
+      const sortEl = document.getElementById('sort');
+
+      function matchesQuery(product, query) {
+        if (!query) return true;
+        const q = query.toLowerCase();
+        return product.name.toLowerCase().includes(q) || product.description.toLowerCase().includes(q);
+      }
+
+      function sortProducts(items, mode) {
+        const arr = items.slice();
+        if (mode === 'price-asc') return arr.sort((a,b) => a.price - b.price);
+        if (mode === 'price-desc') return arr.sort((a,b) => b.price - a.price);
+        return arr; // relevance (original order)
+      }
+
+      function render() {
+        const query = searchEl.value.trim();
+        const mode = sortEl.value;
+        const filtered = PRODUCTS.filter(p => matchesQuery(p, query));
+        const sorted = sortProducts(filtered, mode);
+        grid.innerHTML = sorted.map(p => productCardHTML(p)).join('');
+      }
+
+      searchEl.addEventListener('input', render);
+      sortEl.addEventListener('change', render);
+      render();
+    </script>
+  </body>
+  </html>
+
