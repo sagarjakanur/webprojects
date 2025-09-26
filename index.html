@@ -1,23 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Weather App</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShopCo — Simple E‑commerce</title>
+    <meta name="description" content="A simple e‑commerce storefront built with HTML, CSS, and JS." />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href="index.html">ShopCo</a>
+        <nav class="nav">
+          <a href="index.html">Home</a>
+          <a href="products.html">Shop</a>
+          <a href="cart.html" class="cart-link">Cart <span id="cart-count" class="badge">0</span></a>
+          <a href="checkout.html">Checkout</a>
+        </nav>
+      </div>
+    </header>
 
-  <div class="container">
-    <h1>Weather App 🌤️</h1>
-    <input type="text" id="locationInput" placeholder="Enter city name (e.g., London)">
-    <button onclick="getWeather()">Get Weather</button>
-    
-    <div id="result" class="result">
-      <!-- Weather info will appear here -->
-    </div>
-  </div>
+    <main>
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <h1>Discover products you’ll love</h1>
+            <p>Clean, fast, and simple storefront. No frameworks required.</p>
+            <a class="btn primary" href="products.html">Start shopping</a>
+          </div>
+        </div>
+      </section>
 
-  <script src="script.js"></script>
-</body>
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Featured products</h2>
+            <a class="link" href="products.html">View all</a>
+          </div>
+          <div id="featured-grid" class="product-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>© <span id="year"></span> ShopCo. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+      renderCartBadge();
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      const featured = PRODUCTS.slice(0, 4);
+      const grid = document.getElementById('featured-grid');
+      grid.innerHTML = featured.map(p => productCardHTML(p)).join('');
+    </script>
+  </body>
 </html>

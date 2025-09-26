@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your Cart — ShopCo</title>
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href="index.html">ShopCo</a>
+        <nav class="nav">
+          <a href="index.html">Home</a>
+          <a href="products.html">Shop</a>
+          <a class="active" href="cart.html">Cart <span id="cart-count" class="badge">0</span></a>
+          <a href="checkout.html">Checkout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <h1>Your cart</h1>
+        <div id="cart-root" class="cart"></div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>© <span id="year"></span> ShopCo. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+      renderCartBadge();
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      const root = document.getElementById('cart-root');
+
+      function renderCart() {
+        const cart = getCart();
+        if (cart.items.length === 0) {
+          root.innerHTML = `<p>Your cart is empty. <a class="link" href="products.html">Continue shopping</a></p>`;
+          renderCartBadge();
+          return;
+        }
+
+        const rows = cart.items.map(item => {
+          const product = PRODUCTS.find(p => p.id === item.productId);
+          if (!product) return '';
+          return `
+            <div class="cart-row">
+              <div class="cart-product">
+                <img src="${product.thumb}" alt="${product.name}" />
+                <div>
+                  <a class="link" href="product.html?id=${product.id}">${product.name}</a>
+                  <div class="muted">${formatCurrency(product.price)}</div>
+                </div>
+              </div>
+              <div class="cart-qty">
+                <button aria-label="decrease" data-action="dec" data-id="${product.id}" class="icon-btn">−</button>
+                <input class="qty" data-id="${product.id}" type="number" min="1" value="${item.quantity}" />
+                <button aria-label="increase" data-action="inc" data-id="${product.id}" class="icon-btn">+</button>
+              </div>
+              <div class="cart-subtotal">${formatCurrency(product.price * item.quantity)}</div>
+              <button class="link danger" data-action="remove" data-id="${product.id}">Remove</button>
+            </div>
+          `;
+        }).join('');
+
+        const totals = getCartTotals();
+        root.innerHTML = `
+          <div class="card">
+            ${rows}
+          </div>
+          <div class="cart-summary">
+            <div>
+              <div class="summary-row"><span>Items</span><span>${totals.count}</span></div>
+              <div class="summary-row"><span>Subtotal</span><span>${formatCurrency(totals.subtotal)}</span></div>
+            </div>
+            <div class="summary-actions">
+              <a class="btn" href="products.html">Continue shopping</a>
+              <a class="btn primary" href="checkout.html">Proceed to checkout</a>
+            </div>
+          </div>
+        `;
+
+        root.querySelectorAll('.icon-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-id'));
+            const action = btn.getAttribute('data-action');
+            const current = getCart().items.find(i => i.productId === id)?.quantity || 1;
+            const next = action === 'inc' ? current + 1 : Math.max(1, current - 1);
+            updateItemQuantity(id, next);
+            renderCart();
+          });
+        });
+
+        root.querySelectorAll('.qty').forEach(input => {
+          input.addEventListener('change', () => {
+            const id = Number(input.getAttribute('data-id'));
+            const qty = Math.max(1, Number(input.value || 1));
+            updateItemQuantity(id, qty);
+            renderCart();
+          });
+        });
+
+        root.querySelectorAll('[data-action="remove"]').forEach(link => {
+          link.addEventListener('click', () => {
+            const id = Number(link.getAttribute('data-id'));
+            removeItemFromCart(id);
+            renderCart();
+          });
+        });
+
+        renderCartBadge();
+      }
+
+      renderCart();
+    </script>
+  </body>
+  </html>
+

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Product — ShopCo</title>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href="/index.html">ShopCo</a>
+        <nav class="nav">
+          <a href="/index.html">Home</a>
+          <a href="/products.html">Shop</a>
+          <a href="/cart.html" class="cart-link">Cart <span id="cart-count" class="badge">0</span></a>
+          <a href="/checkout.html">Checkout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <div id="product-detail" class="product-detail"></div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>© <span id="year"></span> ShopCo. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="/assets/js/data.js"></script>
+    <script src="/assets/js/cart.js"></script>
+    <script src="/assets/js/app.js"></script>
+    <script>
+      renderCartBadge();
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      const id = Number(getParam('id'));
+      const product = PRODUCTS.find(p => p.id === id);
+      const root = document.getElementById('product-detail');
+
+      if (!product) {
+        root.innerHTML = `<p>Product not found. <a class="link" href="/products.html">Go back to shop</a></p>`;
+      } else {
+        root.innerHTML = `
+          <div class="detail-grid">
+            <div class="detail-media">
+              <img src="${product.image}" alt="${product.name}" />
+            </div>
+            <div class="detail-info">
+              <h1>${product.name}</h1>
+              <p class="price">${formatCurrency(product.price)}</p>
+              <p class="muted">${product.description}</p>
+              <div class="qty-row">
+                <label for="qty" class="label">Quantity</label>
+                <input id="qty" class="input" type="number" min="1" value="1" />
+              </div>
+              <div class="btn-row">
+                <button id="add" class="btn primary">Add to cart</button>
+                <a class="btn" href="/cart.html">View cart</a>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('add').addEventListener('click', () => {
+          const qty = Math.max(1, Number(document.getElementById('qty').value || 1));
+          addItemToCart(product.id, qty);
+          renderCartBadge();
+          alert('Added to cart');
+        });
+      }
+    </script>
+  </body>
+  </html>
+

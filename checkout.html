@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout — ShopCo</title>
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href="index.html">ShopCo</a>
+        <nav class="nav">
+          <a href="index.html">Home</a>
+          <a href="products.html">Shop</a>
+          <a href="cart.html" class="cart-link">Cart <span id="cart-count" class="badge">0</span></a>
+          <a class="active" href="checkout.html">Checkout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <h1>Checkout</h1>
+        <div id="checkout-root" class="checkout"></div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>© <span id="year"></span> ShopCo. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+      renderCartBadge();
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      const root = document.getElementById('checkout-root');
+      const cart = getCart();
+
+      if (cart.items.length === 0) {
+        root.innerHTML = `<p>Your cart is empty. <a class="link" href="products.html">Shop products</a></p>`;
+      } else {
+        const totals = getCartTotals();
+        root.innerHTML = `
+          <div class="grid two">
+            <form id="checkout-form" class="card form">
+              <h2>Contact</h2>
+              <label class="label">Full name
+                <input class="input" name="name" required />
+              </label>
+              <label class="label">Email
+                <input class="input" type="email" name="email" required />
+              </label>
+              <h2>Shipping</h2>
+              <label class="label">Address
+                <input class="input" name="address" required />
+              </label>
+              <label class="label">City
+                <input class="input" name="city" required />
+              </label>
+              <div class="grid two">
+                <label class="label">State
+                  <input class="input" name="state" required />
+                </label>
+                <label class="label">ZIP
+                  <input class="input" name="zip" required />
+                </label>
+              </div>
+              <h2>Payment</h2>
+              <label class="label">Card number
+                <input class="input" name="card" inputmode="numeric" pattern="[0-9 ]{12,19}" placeholder="1234 5678 9012 3456" required />
+              </label>
+              <div class="grid two">
+                <label class="label">Expiry
+                  <input class="input" name="exp" placeholder="MM/YY" required />
+                </label>
+                <label class="label">CVC
+                  <input class="input" name="cvc" inputmode="numeric" pattern="[0-9]{3,4}" required />
+                </label>
+              </div>
+              <button class="btn primary" type="submit">Pay ${formatCurrency(totals.subtotal)}</button>
+              <p class="muted small">This is a demo. No real payment is processed.</p>
+            </form>
+
+            <div class="card order-summary">
+              <h2>Order summary</h2>
+              <div class="summary-items" id="summary-items"></div>
+              <div class="summary-row"><span>Items</span><span>${totals.count}</span></div>
+              <div class="summary-row"><span>Subtotal</span><span>${formatCurrency(totals.subtotal)}</span></div>
+            </div>
+          </div>
+        `;
+
+        const itemsRoot = document.getElementById('summary-items');
+        itemsRoot.innerHTML = cart.items.map(i => {
+          const p = PRODUCTS.find(p => p.id === i.productId);
+          if (!p) return '';
+          return `<div class="summary-item"><span>${i.quantity}× ${p.name}</span><span>${formatCurrency(p.price * i.quantity)}</span></div>`;
+        }).join('');
+
+        document.getElementById('checkout-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const orderId = 'ORD-' + Date.now();
+          clearCart();
+          renderCartBadge();
+          root.innerHTML = `
+            <div class="card">
+              <h2>Thank you!</h2>
+              <p>Your order <strong>${orderId}</strong> has been placed.</p>
+              <p class="muted">A confirmation email will be sent shortly.</p>
+              <a class="btn" href="products.html">Continue shopping</a>
+            </div>
+          `;
+        });
+      }
+    </script>
+  </body>
+  </html>
+
